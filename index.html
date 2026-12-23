@@ -458,9 +458,9 @@ const ZH=['Noto Sans SC','Noto Serif SC','ZCOOL XiaoWei','ZCOOL KuaiLe','Ma Shan
 let loaded=false;const load=()=>{if(loaded)return;loaded=true;const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?'+[...AR,...EN,...ZH].map(f=>'family='+f.replace(/ /g,'+')).join('&')+'&display=swap';document.head.append(l)};
 const grp=(k,list,t)=>`<p>${t}</p><div class="fgrp chips">${['',...list].map(n=>`<button class="${(S[k]||'')===n?'on':''}" data-fx="${k}" data-fn="${n}" style="${n?`font-family:'${n}'!important`:''}">${n||L('الافتراضي','Default')}</button>`).join('')}</div>`;
 const set=views.set;
-views.set=()=>{load();return set().replace(/<p><select id="font"[\s\S]*?<\/select><\/p>/,'')+card(L('الخطوط','Fonts'),grp('fa',AR,L('الخط العربي','Arabic font'))+grp('fe',EN,L('الخط الإنجليزي','English font'))+grp('fz',ZH,L('الخط الصيني','Chinese font')))};
-const css=()=>{if(S.fa||S.fe||S.fz){load();const q=n=>n?`'${n}'`:'',st=(e,z,a)=>[q(e),q(z),q(a)].filter(Boolean).join(',');
-const body=st(S.fe||'Dancing Script',S.fz||'Noto Sans SC',S.fa||'Tajawal'),head=st(S.den||S.fe||'Dancing Script',S.fz||'Noto Serif SC',S.dar||S.fa||'Aref Ruqaa');
+views.set=()=>{load();return set().replace(/<p><select id="font"[\s\S]*?<\/select><\/p>/,'')+card(L('الخطوط','Fonts'),grp('fa',AR,L('الخط العربي','Arabic font'))+grp('fe',EN,L('الخط الإنجليزي','English font'))+grp('fzh',ZH,L('الخط الصيني','Chinese font')))};
+const css=()=>{if(S.fa||S.fe||S.fzh){load();const q=n=>n?`'${n}'`:'',st=(e,z,a)=>[q(e),q(z),q(a)].filter(Boolean).join(',');
+const body=st(S.fe||'Dancing Script',S.fzh||'Noto Sans SC',S.fa||'Tajawal'),head=st(S.den||S.fe||'Dancing Script',S.fzh||'Noto Serif SC',S.dar||S.fa||'Aref Ruqaa');
 $('#fx').textContent=`body,button,input,textarea,select,.stat b,.face{font-family:${body},sans-serif!important}h1,h2,h1 *,#who b,.stat b,html #nav button,html #nav small,html #tg{font-family:${head},serif!important}`}else $('#fx').textContent=''};
 const old=draw;draw=()=>{css();old()};
 addEventListener('click',e=>{const b=e.target.closest('[data-fx]');if(b){const y=b.closest('.fgrp').scrollTop;S[b.dataset.fx]=b.dataset.fn;draw();const g=$(`[data-fx="${b.dataset.fx}"]`)?.closest('.fgrp');if(g)g.scrollTop=y}});
