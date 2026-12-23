@@ -466,6 +466,36 @@ const old=draw;draw=()=>{css();old()};
 addEventListener('click',e=>{const b=e.target.closest('[data-fx]');if(b){const y=b.closest('.fgrp').scrollTop;S[b.dataset.fx]=b.dataset.fn;draw();const g=$(`[data-fx="${b.dataset.fx}"]`)?.closest('.fgrp');if(g)g.scrollTop=y}});
 draw()}
 </script>
+<style>
+#mbar,#shade{display:none}
+@media(max-width:759px){
+.app{padding:10px 10px 110px}
+#tg,#top>#tg{display:none}#top{justify-content:center}
+input,textarea,select{font-size:16px!important}
+.app button{min-height:42px}.days button,.sz button,.it .ck{min-height:0}.ck{width:42px;height:42px}.days button{width:34px;height:34px}.days{flex-basis:100%;justify-content:space-between;order:3}
+.app #nav,.app.shut #nav{display:flex!important;position:fixed;top:0;bottom:0;inset-inline-start:0;width:min(270px,80vw);flex-direction:column;align-items:stretch;overflow-y:auto;z-index:31;border-radius:0;margin:0;padding:calc(14px + env(safe-area-inset-top,0px)) 12px calc(90px + env(safe-area-inset-bottom,0px));background:var(--c);visibility:hidden;transform:translateX(110%);transition:transform .25s,visibility .25s}
+html[dir=ltr] .app #nav{transform:translateX(-110%)}
+body.drawer .app #nav{visibility:visible;transform:none}
+#nav button{flex:none;text-align:start}#nav small{align-self:stretch}
+body.drawer #shade{display:block;position:fixed;inset:0;background:#0006;z-index:30}
+#mbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;bottom:0;left:0;right:0;z-index:32;background:var(--c);border-top:1px solid var(--l);border-radius:20px 20px 0 0;box-shadow:0 -6px 20px #0001;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+#mbar button{border:0;background:none;padding:4px 0;display:grid;justify-items:center;gap:2px;font-size:.8rem;color:var(--m)}#mbar button.on{color:var(--a);font-weight:700}#mbar svg{width:24px;height:24px;margin:0}
+body.locked #mbar,body:has(#main>section:only-child .board) #mbar{display:none}
+#fab{margin-bottom:calc(82px + env(safe-area-inset-bottom,0px))!important}#q{margin-bottom:calc(144px + env(safe-area-inset-bottom,0px))!important}
+.app:has(#main>section:only-child .board) #tg{display:block}
+.hero{padding:16px;gap:10px}.hero>svg{width:30%;max-width:120px}.hero h1{font-size:1.6rem}.hero #now{font-size:1.5rem}.stat{padding:14px 8px 8px}.card:hover,button:hover{transform:none}
+}
+</style>
+<div id="shade"></div><nav id="mbar" aria-label="التنقل"></nav>
+<script>
+{const items=['home','tasks','habits','focus','menu'],close=()=>document.body.classList.remove('drawer');
+const bar=()=>{$('#mbar').innerHTML=items.map(k=>{const src=$(`#nav [data-p="${k}"] svg`),ico=k==='menu'?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>':src?src.outerHTML:'';
+return`<button class="${S.page===k?'on':''}" data-mb="${k}">${ico}<span>${k==='menu'?(S.en?'Menu':'القائمة'):pages[k]}</span></button>`}).join('')};
+const old=draw;draw=()=>{old();bar()};
+addEventListener('click',e=>{const b=e.target.closest('[data-mb]');if(b){const k=b.dataset.mb;if(k==='menu')document.body.classList.toggle('drawer');else{close();S.page=k;draw();scrollTo(0,0)}return}
+if(e.target.id==='shade')close();else if(e.target.closest('#nav [data-p]')){close();scrollTo(0,0)}},true);
+draw()}
+</script>
 <script src="config.js"></script>
 <script src="cloud.js"></script>
 </body>
