@@ -5,7 +5,10 @@ let ses=get('sakinaCloud',null),note='',busy=false;
 const sum=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return s.length+':'+h};
 const LOCAL=['page','hide','theme','color','bg','ic','en','font','fa','fe','fzh','fz','dar','den','rd','gp','off','tx','cc','wd','nord','ord','tab','clk','tone','model'];
 const pick=(o,local)=>Object.fromEntries(Object.entries(o).filter(([k])=>LOCAL.includes(k)===local));
-const data=s=>JSON.stringify(pick(JSON.parse(s),false));
+const sort=v=>Array.isArray(v)?v.map(sort):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,sort(v[k])])):v;
+const canon=o=>{const d=pick(o,false),all={...d.all};const k=d.on||d.cur;if(d.board&&k)all[k]=d.board;for(const n in all)if(!all[n]?.length)delete all[n];delete d.board;delete d.on;delete d.cur;d.all=all;return sort(d)};
+const data=s=>JSON.stringify(canon(JSON.parse(s)));
+const merge=(remote,local)=>{const d=canon(remote),cur=local.cur||'١';return{...d,...pick(local,true),cur,on:cur,board:d.all[cur]||[]}};
 const say=t=>{note=t;document.querySelectorAll('[data-cs]').forEach(e=>e.textContent=t)};
 const call=async(path,opt={},auth=true)=>{
  if(auth&&ses&&Date.now()>ses.exp-60000)await grant('refresh_token',{refresh_token:ses.refresh});
@@ -14,8 +17,8 @@ const call=async(path,opt={},auth=true)=>{
 const keep=j=>{ses={token:j.access_token,refresh:j.refresh_token,exp:Date.now()+j.expires_in*1000,uid:j.user.id,email:j.user.email};put('sakinaCloud',ses)};
 const grant=async(type,body)=>keep(await call('/auth/v1/token?grant_type='+type,{method:'POST',body:JSON.stringify(body)},false));
 const row=()=>call('/rest/v1/sakina_data?select=data,updated_at&user_id=eq.'+ses.uid).then(a=>a[0]);
-const apply=(r,meta)=>{const cur=localStorage.sakina;if(cur&&meta.uid===ses.uid&&sum(data(cur))!==meta.sum)localStorage.sakinaBackup=cur;
- localStorage.sakina=JSON.stringify({...pick(r.data,false),...pick(cur?JSON.parse(cur):{},true)});put('sakinaMeta',{uid:ses.uid,at:r.updated_at,sum:sum(data(localStorage.sakina))});location.reload()};
+const apply=(r,meta)=>{const cur=localStorage.sakina;if(cur&&data(cur)===JSON.stringify(canon(r.data)))return put('sakinaMeta',{uid:ses.uid,at:r.updated_at,sum:sum(data(cur))});if(document.activeElement?.matches('input:not([type=file]),textarea'))return;if(cur&&meta.uid===ses.uid&&sum(data(cur))!==meta.sum)localStorage.sakinaBackup=cur;
+ localStorage.sakina=JSON.stringify(merge(r.data,cur?JSON.parse(cur):{}));put('sakinaMeta',{uid:ses.uid,at:r.updated_at,sum:sum(data(localStorage.sakina))});location.reload()};
 const sync=async()=>{if(!on||!ses||busy)return;busy=true;try{
  const meta=get('sakinaMeta',{}),r=await row();
  if(r&&(meta.uid!==ses.uid||r.updated_at!==meta.at))return apply(r,meta);
