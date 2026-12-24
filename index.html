@@ -172,7 +172,7 @@ const paint=()=>{const s=document.documentElement.style;s.setProperty('--a',S.co
 let last='';
 const who=()=>{const p=P();$('#who').innerHTML=(p.img?`<img src="${p.img}" alt="">`:icon('me'))+`<span><b>${esc(S.name||'ملفي')}</b><small>${esc([p.age&&p.age+' سنة',p.job].filter(Boolean).join('، '))}</small></span>`};
 function draw(){who();paint();const r=document.documentElement;r.style.setProperty('--a',S.color);if(S.theme)r.dataset.theme=S.theme;
-$('#nav').innerHTML=[['خططي',['home:🏠','tasks:✅','week:🗓️','month:📅','focus:⏳','notes:📝']],['عنايتي',['habits:🌱','rout:☀️','health:💧','fit:🏃‍♀️','meals:🥗']],['حياتي',['money:👛','vision:✨','wheel:🎯','journal:📖','board:🖼️','trans:t','ach:a','alerts:a','me:👤','set:🎨']]].map(([g,l])=>`<small>${g}</small>`+l.map(x=>{const k=x.split(':')[0];return`<button class="${S.page===k?'on':''}" data-a="go" data-p="${k}">${icon(k)}${pages[k]}</button>`}).join('')).join('');
+$('#nav').innerHTML=[['خططي',['home:🏠','tasks:✅','week:🗓️','month:📅','focus:⏳','notes:📝']],['عنايتي',['habits:🌱','rout:☀️','health:💧','fit:🏃‍♀️','meals:🥗']],['حياتي',['money:👛','vision:✨','wheel:🎯','journal:📖','board:🖼️','trans:t','ach:a','stats:s','alerts:a','me:👤','set:🎨']]].map(([g,l])=>`<small>${g}</small>`+l.map(x=>{const k=x.split(':')[0];return`<button class="${S.page===k?'on':''}" data-a="go" data-p="${k}">${icon(k)}${pages[k]}</button>`}).join('')).join('');
 $('.app').classList.toggle('shut',!!S.hide);$('#tg').setAttribute('aria-expanded',!S.hide);
 $('#main').innerHTML=(views[S.page]||views.home)();$('#ed')?.focus();$('#main').classList.toggle('enter',last!==S.page);last=S.page;save()}
 document.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const{a,k,i,p,d,c}=b.dataset;
@@ -529,6 +529,29 @@ I.ach='M7 4h10v5a5 5 0 01-10 0zM7 6H4c0 3 1 4 3 4M17 6h3c0 3-1 4-3 4M12 14v4M8 2
 const old=draw;draw=()=>{pages.ach=L('الإنجازات','Achievements');const t=$('#toast button');old();$('#main').classList.toggle('mason',S.page==='set');dress()};
 const toast=$('#toast');new MutationObserver(()=>{const b=toast.firstElementChild;if(!toast.hidden&&!b.querySelector('.sms')){const s=document.createElement('span');s.className='sms';s.textContent=b.textContent.replace('🔔 ','');b.textContent='';b.append(s)}}).observe(toast,{attributes:true,attributeFilter:['hidden']});
 addEventListener('click',e=>{if(innerWidth<760&&e.target.closest('#tg')){e.stopPropagation();document.body.classList.toggle('drawer')}},true);
+draw()}
+</script>
+<style>.apic{cursor:pointer;border:1px solid var(--l);border-radius:12px;padding:6px 10px}.apic input{display:none}.aimg{width:100%;max-height:220px;object-fit:cover;border-radius:12px;order:9}
+.chart{width:100%;max-height:220px;direction:ltr}.big{font-size:2rem;color:var(--a);margin:0;font-weight:700}
+@media(max-width:759px){body:has(#main>section:only-child .board):not(.locked) #mbar{display:grid}.app:has(#main>section:only-child .board) .board{height:calc(100vh - 84px)}}</style>
+<script>
+{const L=(a,e)=>S.en?e:a;
+const days7=()=>[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return[d.toLocaleDateString('en-CA'),d.toLocaleDateString('ar',{weekday:'short'})]});
+const chart=(vals,labels,max)=>{const m=Math.max(max||0,...vals,1),w=420/vals.length;return`<svg class="chart" viewBox="0 0 420 200" role="img">${vals.map((v,i)=>{const h=v/m*140,x=i*w+w*.2;return`<rect x="${x}" y="${170-h}" width="${w*.6}" height="${h||2}" rx="8" fill="var(--a)" fill-opacity="${v?.9:.2}"/><text x="${x+w*.3}" y="${160-h}" text-anchor="middle" font-size="14" fill="var(--t)">${v}</text><text x="${x+w*.3}" y="192" text-anchor="middle" font-size="12" fill="var(--m)">${labels[i]}</text>`}).join('')}</svg>`};
+views.stats=()=>{const d=days7(),lab=d.map(x=>x[1]),all=[...S.tasks,...S.top,...(S.wtasks||[]),...(S.mtasks||[])],done=all.filter(x=>x[1]).length,hab=d.map(([k])=>S.habits.filter(h=>h[1].includes(k)).length),
+ac=['mp','mf','yp','yf'].map(k=>(S['ac_'+k]||[]).length),stat=(t,v)=>card(t,`<p class="big">${v}</p>`);
+return stat(L('المهام المنجزة','Tasks done'),`${done} / ${all.length}`)+stat(L('عادات الأسبوع','Habits this week'),`${Math.round(hab.reduce((a,b)=>a+b,0)/((S.habits.length*7)||1)*100)}%`)+stat(L('مجموع المصروفات','Total spent'),S.money.reduce((s,x)=>s+(x[2]||0),0))
++card(L('العادات في آخر ٧ أيام','Habits, last 7 days'),chart(hab,lab,S.habits.length))+card(L('أكواب الماء','Water cups'),chart(d.map(([k])=>S.water[k]||0),lab,8))
++card(L('المهام','Tasks'),chart([done,all.length-done],[L('منجزة','Done'),L('متبقية','Left')]))+card(L('الإنجازات','Achievements'),chart(ac,S.en?['Month','Next','Year','Next']:['الشهر','قادم','السنة','قادم']))};
+I.stats='M4 20V10M10 20V4M16 20v-7M22 20H2';
+const photos=()=>{document.querySelectorAll('#main [data-a=tog][data-k^=ac_]').forEach(b=>{const{k,i}=b.dataset,x=S[k][i],row=b.parentNode;
+row.insertAdjacentHTML('beforeend',`<label class="apic" title="${L('أضيفي صورة','Add photo')}">📷<input type="file" accept="image/*" class="af" data-k="${k}" data-i="${i}"></label>${x[2]?`<img class="aimg" src="${x[2]}" alt="">`:''}`)})};
+addEventListener('change',e=>{const t=e.target,f=t.matches('.af')&&t.files[0];if(!f)return;const{k,i}=t.dataset,u=URL.createObjectURL(f),m=new Image();m.onload=()=>{const s=Math.min(1,600/Math.max(m.width,m.height)),c=document.createElement('canvas');c.width=m.width*s;c.height=m.height*s;c.getContext('2d').drawImage(m,0,0,c.width,c.height);URL.revokeObjectURL(u);S[k][i][2]=c.toDataURL('image/jpeg',.72);draw()};m.src=u});
+const AR='٠١٢٣٤٥٦٧٨٩',num=s=>S.en?s.replace(/[٠-٩]/g,d=>AR.indexOf(d)):s.replace(/\d/g,d=>AR[d]);
+const digits=()=>{const w=document.createTreeWalker(document.body,4);let n;while(n=w.nextNode()){if(n.parentNode.closest('script,style,textarea,select,[dir=ltr]:not(h1):not(h2)'))continue;const v=num(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}};
+new MutationObserver(digits).observe(document.body,{subtree:true,childList:true,characterData:true});
+const old=draw;draw=()=>{pages.stats=L('الإحصائيات','Statistics');old();if(S.page==='ach')photos();if(S.page==='set')$('#main').insertAdjacentHTML('beforeend',`<p><small>${L('الإصدار','Version')} 13</small></p>`);digits()};
+if('serviceWorker' in navigator&&navigator.serviceWorker.controller){let once=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!once){once=true;location.reload()}})}
 draw()}
 </script>
 <script src="config.js"></script>
