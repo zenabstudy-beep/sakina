@@ -93,6 +93,7 @@ body.locked #mbar,body:has(#main>section:only-child .board) #mbar{display:none}
 }
 </style>
 <style>.it b.grip{height:22px;width:60%;margin:0 auto 4px;border-radius:9px;border-top:4px dotted var(--a)}.gt{display:inline-block;color:var(--a);padding:8px 4px}</style>
+<style>#main .row input[data-f=x]{flex:1 0 100%!important;order:-1}#main .row input[data-f=t]{flex:1}</style>
 </head>
 <body>
 <div class="app"><header id="top"><button id="tg" data-a="side" aria-controls="nav">☰ القائمة</button><button id="who" data-a="go" data-p="me"></button></header><nav id="nav"></nav><main id="main" class="grid"></main></div>
@@ -550,7 +551,7 @@ addEventListener('change',e=>{const t=e.target,f=t.matches('.af')&&t.files[0];if
 const AR='٠١٢٣٤٥٦٧٨٩',num=s=>S.en?s.replace(/[٠-٩]/g,d=>AR.indexOf(d)):s.replace(/\d/g,d=>AR[d]);
 const digits=()=>{const w=document.createTreeWalker(document.body,4);let n;while(n=w.nextNode()){if(n.parentNode.closest('script,style,textarea,select,[dir=ltr]:not(h1):not(h2)'))continue;const v=num(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}};
 new MutationObserver(digits).observe(document.body,{subtree:true,childList:true,characterData:true});
-const old=draw;draw=()=>{pages.stats=L('الإحصائيات','Statistics');old();if(S.page==='ach')photos();if(S.page==='set')$('#main').insertAdjacentHTML('beforeend',`<p><small>${L('الإصدار','Version')} 23</small></p>`);digits()};
+const old=draw;draw=()=>{pages.stats=L('الإحصائيات','Statistics');old();if(S.page==='ach')photos();if(S.page==='set')$('#main').insertAdjacentHTML('beforeend',`<p><small>${L('الإصدار','Version')} 26</small></p>`);digits()};
 if('serviceWorker' in navigator&&navigator.serviceWorker.controller){let once=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!once){once=true;location.reload()}})}
 draw()}
 </script>
@@ -608,7 +609,7 @@ if(S.page==='home'){const q=m.querySelector('.qa');if(q)q.style.order=0}
 m.querySelectorAll('.ev [data-zz=delev]').forEach(b=>b.insertAdjacentHTML('afterend',`<button data-q="go" data-i="${b.dataset.i}" aria-label="${L('ابدئي الآن','Start now')}" title="${L('ابدئي الآن','Start now')}" style="border:0;background:none;padding:0 6px;min-height:0">▶</button>`))};
 draw()}
 </script>
-<style>.mo{grid-column:1/-1;columns:2 150px;column-gap:10px}@media(min-width:760px){.mo{columns:4 200px}}
+<style>.mo{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px;align-items:start}@media(min-width:760px){.mo{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}}.mo img{aspect-ratio:3/4;object-fit:cover}.mo figcaption input{width:100%}.mo figcaption button{flex:none}
 .mo figure{break-inside:avoid;margin:0 0 14px;display:inline-block;width:100%}.mo img{width:100%;display:block;border-radius:20px;cursor:zoom-in;box-shadow:0 6px 18px #0001}
 .mo figcaption{display:flex;align-items:center;gap:4px;padding:4px 6px}.mo figcaption input{flex:1;min-width:0;border:0;background:none;padding:2px}.mo figcaption button{border:0;background:none;padding:2px 6px}
 #zoom{position:fixed;inset:0;z-index:60;background:#000d;display:grid;place-items:center;padding:16px}#zoom[hidden]{display:none}#zoom img{max-width:100%;max-height:92vh;border-radius:16px}</style>
@@ -678,6 +679,19 @@ const base=views.alerts;views.alerts=()=>card(L('هل تعمل التنبيها�
 addEventListener('click',async e=>{if(!e.target.closest('[data-test]'))return;try{if(window.Notification?.permission==='default')await Notification.requestPermission()}catch(x){}
 msg=window.Notification?.permission==='granted'?L('أُرسل. تحققي من شريط الإشعارات.','Sent. Check your notification shade.'):L('يظهر داخل التطبيق فقط لأن الإذن غير ممنوح.','Shown in the app only; permission is missing.');draw();show(L('هذا تنبيه تجريبي 🌹','This is a test 🌹'))});
 draw()}
+</script>
+<script>
+{const L=(a,e)=>S.en?e:a;
+const tell=p=>{const app=matchMedia('(display-mode: standalone)').matches;
+return p==='granted'?L('الإشعارات مسموحة ✓','Notifications allowed ✓')
+:p==='denied'?(app?L('الجوال رافض للإشعارات. اضغطي مطولًا على أيقونة سكينة ← معلومات التطبيق ← الإشعارات ← تفعيل، ثم أغلقي التطبيق وافتحيه.','Blocked. Long-press the Sakina icon → App info → Notifications → On, then reopen.'):L('المتصفح رافض للإشعارات. اضغطي القفل بجانب الرابط ← الأذونات ← الإشعارات ← سماح.','Blocked. Tap the lock by the address → Permissions → Notifications → Allow.'))
+:p==='none'?L('هذا المتصفح لا يدعم الإشعارات. افتحي الموقع في Chrome وثبّتي التطبيق منه.','This browser has no notifications. Open the site in Chrome and install it from there.')
+:L('لم يظهر السؤال أو أُغلق. فعّلي إشعارات Chrome من إعدادات الجوال ثم حاولي ثانية.','No answer. Turn on Chrome notifications in phone settings and retry.')};
+const show=t=>{const el=$('#toast');el.hidden=true;el.firstElementChild.textContent='🔔 '+t;el.hidden=false};
+addEventListener('click',async e=>{if(!e.target.closest('[data-al=perm],[data-test]'))return;let p='none';
+try{if(window.Notification)p=Notification.permission==='default'?await Notification.requestPermission():Notification.permission}catch(x){p='default'}
+if(p!=='granted'){show(tell(p));draw()}else if(e.target.closest('[data-al=perm]')){show(tell(p));draw()}},true);
+const old=draw;draw=()=>{old();if(S.page==='alerts'){const p=window.Notification?Notification.permission:'none';if(p!=='granted')$('#main>section')?.insertAdjacentHTML('beforeend',`<p style="border:1px solid var(--a);border-radius:12px;padding:8px">${tell(p)}</p>`)}};draw()}
 </script>
 <script src="config.js"></script>
 <script src="cloud.js"></script>
