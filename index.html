@@ -173,7 +173,7 @@ const paint=()=>{const s=document.documentElement.style;s.setProperty('--a',S.co
 let last='';
 const who=()=>{const p=P();$('#who').innerHTML=(p.img?`<img src="${p.img}" alt="">`:icon('me'))+`<span><b>${esc(S.name||'ملفي')}</b><small>${esc([p.age&&p.age+' سنة',p.job].filter(Boolean).join('، '))}</small></span>`};
 function draw(){who();paint();const r=document.documentElement;r.style.setProperty('--a',S.color);if(S.theme)r.dataset.theme=S.theme;
-$('#nav').innerHTML=[['خططي',['home:🏠','search:s','ai:a','tasks:✅','day:d','week:🗓️','month:📅','focus:⏳','notes:📝']],['عنايتي',['habits:🌱','rout:☀️','health:💧','fit:🏃‍♀️','meals:🥗']],['حياتي',['money:👛','vision:✨','wheel:🎯','journal:📖','moments:m','board:🖼️','trans:t','ach:a','stats:s','alerts:a','me:👤','set:🎨']]].map(([g,l])=>`<small>${g}</small>`+l.map(x=>{const k=x.split(':')[0];return`<button class="${S.page===k?'on':''}" data-a="go" data-p="${k}">${icon(k)}${pages[k]}</button>`}).join('')).join('');
+$('#nav').innerHTML=[['خططي',['home:🏠','search:s','tasks:✅','day:d','week:🗓️','month:📅','focus:⏳','notes:📝']],['عنايتي',['habits:🌱','rout:☀️','health:💧','fit:🏃‍♀️','meals:🥗']],['حياتي',['money:👛','vision:✨','wheel:🎯','journal:📖','moments:m','board:🖼️','trans:t','ach:a','stats:s','alerts:a','me:👤','set:🎨']]].map(([g,l])=>`<small>${g}</small>`+l.map(x=>{const k=x.split(':')[0];return`<button class="${S.page===k?'on':''}" data-a="go" data-p="${k}">${icon(k)}${pages[k]}</button>`}).join('')).join('');
 $('.app').classList.toggle('shut',!!S.hide);$('#tg').setAttribute('aria-expanded',!S.hide);
 $('#main').innerHTML=(views[S.page]||views.home)();$('#ed')?.focus();$('#main').classList.toggle('enter',last!==S.page);last=S.page;save()}
 document.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const{a,k,i,p,d,c}=b.dataset;
@@ -424,22 +424,7 @@ else{S.off={};delete S.tx;delete S.cc;delete S.wd;delete S.nord}draw()});
 addEventListener('input',e=>{const k=e.target.dataset.c2;if(k){S[k]=k==='wd'?+e.target.value:e.target.value;css();save()}});
 draw()}
 </script>
-<script>
-{const G=[['ar','العربية'],['en','English'],['fr','Français'],['zh-CN','中文'],['es','Español'],['tr','Türkçe'],['de','Deutsch'],['ur','اردو']];
-const L=(a,e)=>S.en?e:a;S.tl||={q:'',out:'',from:'ar',to:'en'};let busy=false;
-const sel=k=>`<select data-tl="${k}" style="padding:8px;border-radius:12px">${G.map(([c,n])=>`<option value="${c}" ${S.tl[k]===c?'selected':''}>${n}</option>`).join('')}</select>`;
-pages.trans='الترجمة';
-views.trans=()=>card(L('الترجمة','Translate'),`<p>${sel('from')} <button data-tr="swap" aria-label="${L('تبديل','Swap')}">⇄</button> ${sel('to')}</p><textarea data-tl="q" maxlength="500" style="min-height:130px" placeholder="${L('اكتبي النص هنا','Type your text')}">${esc(S.tl.q)}</textarea><p><button class="on" data-tr="go">${L('ترجمي','Translate')}</button> <button data-tr="copy">${L('انسخي','Copy')}</button> <a class="gt" target="_blank" rel="noopener" href="https://translate.google.com/?sl=${S.tl.from}&tl=${S.tl.to}&text=${encodeURIComponent(S.tl.q)}&op=translate">${L('ترجمة Google ↗','Google Translate ↗')}</a></p>`)+card(L('النتيجة','Result'),`<textarea id="tout" readonly style="min-height:130px" aria-label="${L('النتيجة','Result')}">${esc(S.tl.out)}</textarea>`);
-const show=t=>{S.tl.out=t;const o=$('#tout');if(o)o.value=t;save()};
-const run=async()=>{const{q,from,to}=S.tl;if(!q.trim()||busy)return;if(from===to)return show(L('اختاري لغتين مختلفتين.','Pick two different languages.'));busy=true;show(L('جارٍ الترجمة…','Translating…'));
-try{const ai=window.claude?.use?await claude.use('sample'):null;
-if(ai){const r=await ai(`Translate from ${from} to ${to}. Reply with the translation only.\n\n${q}`);show(r.text)}
-else{const r=await(await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(q)}&langpair=${from}|${to}`)).json();if(r.responseStatus!=200)throw 0;const d=new DOMParser().parseFromString(r.responseData.translatedText,'text/html');show(d.body.textContent)}}
-catch(e){show(location.protocol.startsWith('http')&&navigator.onLine?L('تعذّرت الترجمة. اضغطي «ترجمة Google» بالأسفل.','Translation failed. Use Google Translate below.'):L('الترجمة تحتاج إلى فتح رابط الموقع مع اتصال بالإنترنت.','Open the website link with an internet connection.'))}busy=false};
-addEventListener('input',e=>{const k=e.target.dataset.tl;if(k){S.tl[k]=e.target.value;save();const g=$('.gt');if(g)g.href=`https://translate.google.com/?sl=${S.tl.from}&tl=${S.tl.to}&text=${encodeURIComponent(S.tl.q)}&op=translate`}});
-addEventListener('click',e=>{const a=e.target.closest('[data-tr]')?.dataset.tr;if(!a)return;if(a==='go')run();if(a==='copy')navigator.clipboard?.writeText(S.tl.out).catch(()=>{});if(a==='swap'){[S.tl.from,S.tl.to]=[S.tl.to,S.tl.from];draw()}});
-I.trans='M4 5h9v9H4zM11 11h9v9h-9z';const old=draw;draw=()=>{pages.trans=L('الترجمة','Translation');old()};draw()}
-</script>
+
 <style>#toast{position:fixed;top:env(safe-area-inset-top,0px);margin:12px;inset-inline:0;z-index:20;display:flex;justify-content:center}#toast[hidden]{display:none}#toast button{background:var(--a);color:#fff;white-space:normal;box-shadow:0 8px 24px #0004}</style>
 <div id="toast" hidden role="alert"><button></button></div>
 <script>
@@ -551,7 +536,7 @@ addEventListener('change',e=>{const t=e.target,f=t.matches('.af')&&t.files[0];if
 const AR='٠١٢٣٤٥٦٧٨٩',num=s=>S.en?s.replace(/[٠-٩]/g,d=>AR.indexOf(d)):s.replace(/\d/g,d=>AR[d]);
 const digits=()=>{const w=document.createTreeWalker(document.body,4);let n;while(n=w.nextNode()){if(n.parentNode.closest('script,style,textarea,select,[dir=ltr]:not(h1):not(h2)'))continue;const v=num(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}};
 new MutationObserver(digits).observe(document.body,{subtree:true,childList:true,characterData:true});
-const old=draw;draw=()=>{pages.stats=L('الإحصائيات','Statistics');old();if(S.page==='ach')photos();if(S.page==='set')$('#main').insertAdjacentHTML('beforeend',`<p><small>${L('الإصدار','Version')} 26</small></p>`);digits()};
+const old=draw;draw=()=>{pages.stats=L('الإحصائيات','Statistics');old();if(S.page==='ach')photos();if(S.page==='set')$('#main').insertAdjacentHTML('beforeend',`<p><small>${L('الإصدار','Version')} 32</small></p>`);digits()};
 if('serviceWorker' in navigator&&navigator.serviceWorker.controller){let once=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!once){once=true;location.reload()}})}
 draw()}
 </script>
@@ -645,28 +630,7 @@ if(a==='yes'){localStorage.sakinaBackup=localStorage.sakina;try{localStorage.sak
 if(a==='install'&&ask){ask.prompt();await ask.userChoice;ask=null;draw()}});
 const old=draw;draw=()=>{pages.search=L('بحث','Search');old()};draw()}
 </script>
-<style>.chat{display:grid;gap:8px;max-height:52vh;overflow:auto;margin-bottom:8px}.msg{padding:9px 14px;border-radius:18px;white-space:pre-wrap;max-width:88%;justify-self:start;background:color-mix(in srgb,var(--a) 14%,var(--c))}.msg.me{justify-self:end;background:var(--a);color:#fff}</style>
-<script>
-{const L=(a,e)=>S.en?e:a;let log=[],busy=false,draft='';
-const SYS='You are Sakina, a warm planning assistant inside a personal planner app. Answer briefly and practically in the language the person writes in. Use plain text without markdown. You cannot change the app yourself. If the person mentions self-harm, suicide or being in danger, respond with care, ask them to contact someone they trust or local emergency services now, and do not give planning tips.';
-const context=()=>`Today: ${today}. Open tasks: ${[...S.top,...S.tasks].filter(x=>!x[1]).map(x=>x[0]).slice(0,15).join('; ')||'none'}. Habits: ${S.habits.map(h=>h[0]+(h[1].includes(today)?' (done)':'')).join('; ')}. Events today: ${(S.ev||[]).filter(e=>e.d===today).map(e=>e.s+' '+e.t).join('; ')||'none'}.`;
-const bubbles=()=>log.map(m=>`<div class="msg ${m.me?'me':''}">${esc(m.t)}</div>`).join('')+(busy?`<div class="msg">…</div>`:'');
-views.ai=()=>card(L('مساعدك الذكي','Your AI helper'),`<div class="chat" role="log">${bubbles()||`<small>${L('اسأليني مثلًا: رتّبي لي يومي.','Try: plan my day.')}</small>`}</div><div class="chips">${[L('رتّبي لي يومي','Plan my day'),L('قسّمي أكبر مهمة إلى خطوات','Break down my biggest task'),L('شجّعيني','Encourage me')].map(t=>`<button data-ai="ask" data-v="${t}">${t}</button>`).join('')}</div><div class="inp" style="display:flex;gap:6px;margin-top:8px"><input id="aiq" maxlength="600" style="flex:1;min-width:0" value="${esc(draft)}" placeholder="${L('اكتبي رسالتك','Write a message')}" aria-label="${L('رسالة','Message')}"><button class="on" data-ai="send">${L('إرسال','Send')}</button></div><small>${L('تُرسل رسالتك ومهام اليوم إلى خدمة ذكاء اصطناعي. قد تخطئ.','Your message and today’s tasks are sent to an AI service. It can be wrong.')}</small>`);
-I.ai='M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 15l1 3 3 1-3 1-1 3';
-const call=async prompt=>{if(window.claude?.use){const s=await claude.use('sample');if(s)return(await s(SYS+'\n\n'+prompt)).text;throw Error(L('المساعد غير متاح هنا.','Not available here.'))}
-const C=window.SAKINA||{};let ses=null;try{ses=JSON.parse(localStorage.sakinaCloud)}catch(e){}
-if(!C.url||!ses)throw Error(L('سجّلي الدخول بالبريد من «ملفي» أولًا.','Sign in with email first (My profile).'));
-const r=await fetch(C.url+'/functions/v1/sakina-ai',{method:'POST',headers:{apikey:C.key,Authorization:'Bearer '+ses.token,'Content-Type':'application/json'},body:JSON.stringify({system:SYS,prompt})});
-if(r.status===404)throw Error(L('لم تُنشأ دالة sakina-ai في Supabase بعد.','The sakina-ai function is not set up yet.'));
-const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||L('تعذّر الرد. اضغطي «مزامنة الآن» وحاولي ثانية. ','Failed. Sync and retry. ')+r.status);return j.text};
-const send=async t=>{t=t.trim();if(!t||busy)return;draft='';log.push({me:1,t});busy=true;draw();
-try{const hist=log.slice(-8).map(m=>(m.me?'Person: ':'Sakina: ')+m.t).join('\n');log.push({t:await call(context()+'\n\nConversation:\n'+hist+'\nSakina:')})}catch(e){log.push({t:e.message||L('تعذّر الرد.','Failed.')})}
-busy=false;if(S.page==='ai')draw()};
-addEventListener('input',e=>{if(e.target.id==='aiq')draft=e.target.value});
-addEventListener('keydown',e=>{if(e.target.id==='aiq'&&e.key==='Enter')send(draft)});
-addEventListener('click',e=>{const b=e.target.closest('[data-ai]');if(b)send(b.dataset.ai==='ask'?b.dataset.v:draft)});
-const old=draw;draw=()=>{pages.ai=L('المساعد الذكي','AI helper');old();if(S.page==='ai'){const m=$('#main');[...m.children].slice(1).forEach(x=>x.remove());const c=$('.chat');if(c)c.scrollTop=c.scrollHeight}};draw()}
-</script>
+
 <script>
 {const L=(a,e)=>S.en?e:a;let msg='';
 const show=async t=>{const el=$('#toast');el.hidden=true;el.firstElementChild.textContent='🔔 '+t;el.hidden=false;navigator.vibrate?.(300);
@@ -693,8 +657,80 @@ try{if(window.Notification)p=Notification.permission==='default'?await Notificat
 if(p!=='granted'){show(tell(p));draw()}else if(e.target.closest('[data-al=perm]')){show(tell(p));draw()}},true);
 const old=draw;draw=()=>{old();if(S.page==='alerts'){const p=window.Notification?Notification.permission:'none';if(p!=='granted')$('#main>section')?.insertAdjacentHTML('beforeend',`<p style="border:1px solid var(--a);border-radius:12px;padding:8px">${tell(p)}</p>`)}};draw()}
 </script>
+<script>
+{const L=(a,e)=>S.en?e:a;let running=false;
+const done=async()=>{const t=L('انتهى وقت التركيز، أحسنتِ 🌹','Focus time is up, well done 🌹'),el=$('#toast');el.hidden=true;el.firstElementChild.textContent='🔔 '+t;el.hidden=false;navigator.vibrate?.([300,150,300]);
+if(window.Notification?.permission==='granted'){try{const r=await navigator.serviceWorker?.getRegistration();r?await r.showNotification('سكينة',{body:t,icon:'icon-192.png',badge:'badge.png',tag:'focus'}):new Notification('سكينة',{body:t})}catch(e){}}};
+setInterval(()=>{if(timer)running=true;else if(running){running=false;if(!left)done()}},400);
+addEventListener('click',e=>{if(e.target.closest('[data-a=run]')&&window.Notification?.permission==='default')Notification.requestPermission().catch(()=>{})})}
+</script>
+<script>
+{const L=(a,e)=>S.en?e:a,LANG=[['ar','العربية'],['en','English'],['zh-CN','中文']],IX={ar:0,en:1,'zh-CN':2};
+S.tl||={q:'',from:'ar',to:'en'};S.dict||=[];if(!(S.tl.from in IX))S.tl.from='ar';if(!(S.tl.to in IX))S.tl.to='en';
+const BASE=`مرحبا,hello,你好|السلام عليكم,peace be upon you,你好|صباح الخير,good morning,早上好|مساء الخير,good evening,晚上好|تصبح على خير,good night,晚安|مع السلامة,goodbye,再见|شكرا,thank you,谢谢|عفوا,you are welcome,不客气|من فضلك,please,请|آسف,sorry,对不起|نعم,yes,是|لا,no,不|كيف حالك,how are you,你好吗|أنا بخير,i am fine,我很好|ما اسمك,what is your name,你叫什么名字|اسمي,my name is,我叫|أنا,i,我|أنت,you,你|هو,he,他|هي,she,她|نحن,we,我们|هم,they,他们|هذا,this,这|ذلك,that,那|ماذا,what,什么|من هو,who,谁|أين,where,哪里|متى,when,什么时候|لماذا,why,为什么|كيف,how,怎么|كم,how much,多少|و,and,和|أو,or,或者|في,in,在|إلى,to,到|من,from,从|مع,with,跟|على,on,上|أحب,love,爱|أريد,want,想要|أحتاج,need,需要|أعرف,know,知道|أفهم,understand,明白|أذهب,go,去|آتي,come,来|آكل,eat,吃|أشرب,drink,喝|أنام,sleep,睡觉|أقرأ,read,读|أكتب,write,写|أدرس,study,学习|أعمل,work,工作|أرى,see,看|أسمع,hear,听|أتكلم,speak,说|أشتري,buy,买|أساعد,help,帮助|يوم,day,天|اليوم,today,今天|غدا,tomorrow,明天|أمس,yesterday,昨天|الآن,now,现在|أسبوع,week,星期|شهر,month,月|سنة,year,年|صباح,morning,早上|مساء,evening,晚上|ليل,night,夜里|ساعة,hour,小时|دقيقة,minute,分钟|وقت,time,时间|الأحد,sunday,星期日|الإثنين,monday,星期一|الثلاثاء,tuesday,星期二|الأربعاء,wednesday,星期三|الخميس,thursday,星期四|الجمعة,friday,星期五|السبت,saturday,星期六|واحد,one,一|اثنان,two,二|ثلاثة,three,三|أربعة,four,四|خمسة,five,五|ستة,six,六|سبعة,seven,七|ثمانية,eight,八|تسعة,nine,九|عشرة,ten,十|بيت,house,房子|مدرسة,school,学校|جامعة,university,大学|كتاب,book,书|قلم,pen,笔|ماء,water,水|طعام,food,食物|خبز,bread,面包|أرز,rice,米饭|شاي,tea,茶|قهوة,coffee,咖啡|حليب,milk,牛奶|فاكهة,fruit,水果|تفاح,apple,苹果|أم,mother,妈妈|أب,father,爸爸|أخ,brother,兄弟|أخت,sister,姐妹|عائلة,family,家人|صديق,friend,朋友|معلم,teacher,老师|طالب,student,学生|طبيب,doctor,医生|مستشفى,hospital,医院|سوق,market,市场|مطعم,restaurant,饭馆|فندق,hotel,酒店|مطار,airport,机场|سيارة,car,汽车|حافلة,bus,公共汽车|قطار,train,火车|طائرة,plane,飞机|هاتف,phone,手机|حاسوب,computer,电脑|مال,money,钱|مدينة,city,城市|بلد,country,国家|شارع,street,街|باب,door,门|غرفة,room,房间|كرسي,chair,椅子|طاولة,table,桌子|شمس,sun,太阳|قمر,moon,月亮|نجمة,star,星星|سماء,sky,天空|بحر,sea,大海|وردة,rose,玫瑰|زهرة,flower,花|شجرة,tree,树|قطة,cat,猫|كلب,dog,狗|طائر,bird,鸟|جميل,beautiful,漂亮|جيد,good,好|سيئ,bad,坏|كبير,big,大|صغير,small,小|جديد,new,新|قديم,old,旧|سعيد,happy,高兴|حزين,sad,难过|متعب,tired,累|جائع,hungry,饿|عطشان,thirsty,渴|حار,hot,热|بارد,cold,冷|سهل,easy,容易|صعب,difficult,难|سريع,fast,快|بطيء,slow,慢|كثير,many,很多|قليل,few,很少|مهمة,task,任务|عادة,habit,习惯|هدف,goal,目标|حلم,dream,梦想|إنجاز,achievement,成就|راحة,rest,休息|صحة,health,健康|رياضة,sport,运动|صلاة,prayer,祈祷|حب,love,爱|سلام,peace,和平|لغة,language,语言|العربية,arabic,阿拉伯语|الإنجليزية,english,英语|الصينية,chinese,中文`.trim().split('|').map(r=>r.split(','));
+const norm=s=>s.toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[.,!?؟،。！？]/g,' ').replace(/\s+/g,' ').trim();
+const table=()=>{const f=IX[S.tl.from],t=IX[S.tl.to],m=new Map();for(const r of[...BASE,...S.dict])if(r[f]&&r[t]){const k=norm(r[f]);if(r.length&&!m.has(k))m.set(k,r[t])}for(const r of S.dict)if(r[f]&&r[t])m.set(norm(r[f]),r[t]);return m};
+const look=(m,w)=>m.get(w)??(S.tl.from==='ar'&&w.startsWith('ال')?m.get(w.slice(2)):undefined)??(S.tl.from==='en'&&w.endsWith('s')?m.get(w.slice(0,-1)):undefined)??(S.tl.from==='ar'&&w.startsWith('و')&&w.length>2&&look(m,w.slice(1))!==undefined?(S.tl.to==='en'?'and ':S.tl.to==='zh-CN'?'和':'')+look(m,w.slice(1)):undefined);
+const run=()=>{const m=table(),q=norm(S.tl.q);if(!q)return{out:'',miss:[]};const miss=[],out=[];
+const words=S.tl.from==='zh-CN'?[...q.replace(/ /g,'')]:q.split(' '),gap=S.tl.from==='zh-CN'?'':' ';
+for(let i=0;i<words.length;){let n=Math.min(6,words.length-i),hit;for(;n>0;n--){hit=look(m,words.slice(i,i+n).join(gap));if(hit!==undefined)break}if(hit===undefined){out.push('['+words[i]+']');miss.push(words[i]);i++}else{out.push(hit);i+=n}}
+return{out:out.join(S.tl.to==='zh-CN'?'':' '),miss}};
+const sel=k=>`<select data-d="${k}" style="padding:8px;border-radius:12px" aria-label="${k==='from'?L('من لغة','From'):L('إلى لغة','To')}">${LANG.map(([c,n])=>`<option value="${c}" ${S.tl[k]===c?'selected':''}>${n}</option>`).join('')}</select>`;
+const result=()=>{const r=run();return`<p dir="auto" style="font-size:1.4rem;min-height:2rem;white-space:pre-wrap">${esc(r.out)}</p>${r.miss.length?`<small>${L('كلمات غير موجودة في القاموس (بين قوسين). أضيفيها بالأسفل.','Words in brackets are not in the dictionary. Add them below.')}</small> <a class="gt" target="_blank" rel="noopener" href="https://translate.google.com/?sl=${S.tl.from}&tl=${S.tl.to}&text=${encodeURIComponent(S.tl.q)}&op=translate">${L('ترجمة Google ↗','Google Translate ↗')}</a>`:''}`};
+const inp=(id,t)=>`<input id="${id}" maxlength="60" placeholder="${t}" aria-label="${t}" style="flex:1;min-width:90px">`;
+views.trans=()=>card(L('القاموس','Dictionary'),`<p>${sel('from')} <button data-dc="swap" aria-label="${L('تبديل','Swap')}">⇄</button> ${sel('to')}</p><textarea data-d="q" maxlength="500" style="min-height:100px" placeholder="${L('اكتبي كلمة أو جملة قصيرة','Type a word or short phrase')}">${esc(S.tl.q)}</textarea><div id="dres">${result()}</div><small>${L(`${BASE.length+S.dict.length} كلمة وعبارة. يترجم كلمة بكلمة، فقد لا تكون الجمل سليمة.`,`${BASE.length+S.dict.length} entries. Word-by-word, so sentences may read oddly.`)}</small>`)+card(L('أضيفي إلى قاموسي','Add to my dictionary'),`<div style="display:flex;gap:6px;flex-wrap:wrap">${inp('da','العربية')}${inp('de','English')}${inp('dz','中文')}<button class="on" data-dc="add">${L('أضيفي','Add')}</button></div>${S.dict.map((r,i)=>`<div class="row"><span style="flex:1">${esc(r.filter(Boolean).join(' · '))}</span><button class="ck" data-dc="del" data-i="${i}" aria-label="${L('حذف','Delete')}">×</button></div>`).join('')}`);
+addEventListener('input',e=>{if(e.target.dataset.d==='q'){S.tl.q=e.target.value;$('#dres').innerHTML=result();save()}});
+addEventListener('change',e=>{const k=e.target.dataset.d;if(k==='from'||k==='to'){S.tl[k]=e.target.value;draw()}});
+addEventListener('click',e=>{const b=e.target.closest('[data-dc]');if(!b)return;const{dc,i}=b.dataset;
+if(dc==='swap')[S.tl.from,S.tl.to]=[S.tl.to,S.tl.from];if(dc==='del')S.dict.splice(i,1);
+if(dc==='add'){const r=['#da','#de','#dz'].map(s=>$(s).value.trim().replace(/[|,]/g,' '));if(r.filter(Boolean).length<2)return $('#da').focus();S.dict.push(r)}draw()});
+const old=draw;draw=()=>{pages.trans=L('القاموس','Dictionary');old()};draw()}
+</script>
+<script>
+{const L=(a,e)=>S.en?e:a;let out='',note='',busy=false,key='';
+const gurl=()=>`https://translate.google.com/?sl=${S.tl.from}&tl=${S.tl.to}&text=${encodeURIComponent(S.tl.q.slice(0,4500))}&op=translate`;
+const chunks=t=>{const res=[];for(const line of t.split('\n')){let cur='';for(let s of line.match(/[^.!?؟。！？]+[.!?؟。！？]*/g)||[]){while(s.length>450){let c=s.lastIndexOf(' ',450);if(c<1)c=450;if(cur){res.push([cur,' ']);cur=''}res.push([s.slice(0,c),' ']);s=s.slice(c)}if((cur+s).length>450){res.push([cur,' ']);cur=s}else cur+=s}res.push([cur,'\n'])}return res};
+const paint=()=>{const b=$('#full');if(!b)return;b.querySelector('#fout').textContent=out;b.querySelector('small').textContent=note;b.querySelector('.gt').href=gurl()};
+const run=async()=>{const{q,from,to}=S.tl;if(!q.trim()||busy)return;if(from===to){note=L('اختاري لغتين مختلفتين.','Pick two different languages.');return paint()}
+busy=true;out='';note=L('جارٍ الترجمة…','Translating…');paint();
+try{for(const[part,sep]of chunks(q)){if(part.trim()){const j=await(await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(part.trim())}&langpair=${from}|${to}`)).json();
+if(j.responseStatus!=200||j.quotaFinished)throw Error('quota');out+=new DOMParser().parseFromString(j.responseData.translatedText,'text/html').body.textContent}out+=sep;paint()}out=out.trim();note=''}
+catch(e){note=e.message==='quota'?L('انتهى الحد المجاني لليوم. استعملي ترجمة Google.','Daily free limit reached. Use Google Translate.'):L('تعذّر الاتصال. تأكدي من الإنترنت ومن فتح رابط موقعك، أو استعملي ترجمة Google.','Could not connect. Check the internet or use Google Translate.')}busy=false;paint()};
+addEventListener('click',e=>{if(e.target.closest('[data-full]'))run();if(e.target.closest('[data-copy]'))navigator.clipboard?.writeText(out).catch(()=>{})});
+addEventListener('input',e=>{if(e.target.dataset.d==='q'){out='';note='';paint()}});
+const base=views.trans;
+views.trans=()=>base().replace('maxlength="500"','maxlength="5000"').replace('<div id="dres">',`<div id="full"><p><button class="on" data-full>${L('ترجمة كاملة','Full translation')}</button> <button data-copy>${L('انسخي','Copy')}</button> <a class="gt" target="_blank" rel="noopener" href="${gurl()}">${L('ترجمة Google ↗','Google Translate ↗')}</a></p><p id="fout" dir="auto" style="font-size:1.3rem;white-space:pre-wrap">${esc(out)}</p><small role="status">${esc(note)}</small></div><p style="margin:12px 0 0"><b>${L('من القاموس (دون إنترنت)','Dictionary (offline)')}</b></p><div id="dres">`);
+draw()}
+</script>
+<style>#toast{flex-direction:column;align-items:center;gap:8px}#snz{background:var(--c);color:var(--t);border:1px solid var(--a);border-radius:99px;padding:10px 20px;cursor:pointer;box-shadow:0 8px 20px #0003}
+.dys{display:flex;gap:4px;flex-wrap:wrap;flex:1 0 100%;order:5}.dys button{min-width:0;min-height:34px!important;padding:2px 8px;font-size:.75rem;opacity:.45}.dys button.on{opacity:1}</style>
+<script>
+{const L=(a,e)=>S.en?e:a;S.snz||=[];const NM=[['أحد','Sun'],['إثنين','Mon'],['ثلاثاء','Tue'],['أربعاء','Wed'],['خميس','Thu'],['جمعة','Fri'],['سبت','Sat']];
+const toast=$('#toast'),sn=document.createElement('a');sn.id='snz';sn.setAttribute('role','button');sn.tabIndex=0;toast.append(sn);
+new MutationObserver(()=>{if(!toast.hidden)sn.textContent=L('⏰ ذكّريني بعد ١٠ دقائق','⏰ Remind me in 10 minutes')}).observe(toast,{attributes:true,attributeFilter:['hidden']});
+const snooze=()=>{const x=toast.firstElementChild.textContent.replace('🔔 ','').trim();S.snz.push({at:Date.now()+600000,x});save()};
+sn.onclick=snooze;sn.onkeydown=e=>{if(e.key==='Enter'){snooze();toast.hidden=true}};
+const skip=()=>{const d=new Date();for(const r of S.rem)if(r.days&&!r.days.includes(d.getDay()))r.done=d.toLocaleDateString('en-CA')+r.t};
+const tick=async()=>{skip();const due=S.snz.filter(z=>z.at<=Date.now());if(!due.length)return;S.snz=S.snz.filter(z=>z.at>Date.now());save();for(const z of due){toast.hidden=true;toast.firstElementChild.textContent='🔔 '+z.x;toast.hidden=false;navigator.vibrate?.(300);
+if(window.Notification?.permission==='granted'){try{const g=await navigator.serviceWorker?.getRegistration();g?.showNotification('سكينة',{body:z.x,icon:'icon-192.png',badge:'badge.png'})}catch(e){}}}};
+skip();setInterval(tick,2000);
+const next=()=>{const now=new Date();let best=null;for(const r of S.rem){if(!r.on||!r.t)continue;for(let k=0;k<8;k++){const d=new Date(now);d.setDate(d.getDate()+k);const[h,m]=r.t.split(':').map(Number);d.setHours(h,m,0,0);if(d>now&&(!r.days||r.days.includes(d.getDay()))){if(!best||d<best.d)best={d,x:r.x};break}}}
+return best?`${L('القادم','Next')}: <b>${esc(best.x)}</b> · ${best.d.toLocaleDateString('ar',{weekday:'long'})} ${best.d.toLocaleTimeString('ar',{hour:'2-digit',minute:'2-digit'})}`:L('لا يوجد تنبيه مفعّل.','No active reminder.')};
+const old=draw;draw=()=>{skip();old();if(S.page!=='alerts')return;
+document.querySelectorAll('#main input[data-f=x]').forEach(i=>{const k=+i.dataset.rm,r=S.rem[k],on=r.days||[0,1,2,3,4,5,6];i.parentNode.insertAdjacentHTML('beforeend',`<div class="dys">${NM.map((n,d)=>`<button class="${on.includes(d)?'on':''}" data-day="${d}" data-r="${k}" aria-pressed="${on.includes(d)}">${L(...n)}</button>`).join('')}</div>`)});
+$('#main>section')?.insertAdjacentHTML('afterbegin',`<p>${next()}</p>`)};
+addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;const r=S.rem[b.dataset.r],d=+b.dataset.day;r.days||=[0,1,2,3,4,5,6];r.days=r.days.includes(d)?r.days.filter(x=>x!==d):[...r.days,d];r.done='';draw()});
+draw()}
+</script>
+<script>
+{const L=(a,e)=>S.en?e:a;const off=()=>{S.rem.forEach(r=>r.on=false);S.snz=[];if(S.nag)S.nag.on=false};off();setInterval(off,1000);
+const view=()=>card(L('منبه الجوال','Phone alarm'),`<p>${L('تطبيق سكينة لا يرسل تنبيهات. اضبطي هذه المواعيد في تطبيق الساعة بجوالك.','Sakina sends no notifications. Set these times in your phone’s Clock app.')}</p>${S.rem.map((r,i)=>`<div class="row"><input type="time" data-am="${i}" data-k="t" value="${r.t}" aria-label="${L('الوقت','Time')}"><input data-am="${i}" data-k="x" value="${esc(r.x)}" maxlength="60" style="flex:1;min-width:0" aria-label="${L('الاسم','Name')}"><button class="ck" data-amx="del" data-i="${i}" aria-label="${L('حذف','Delete')}">×</button></div>`).join('')}<p><button class="on" data-amx="add">${L('أضيفي موعدًا','Add time')}</button></p><small>${L('افتحي «الساعة» ← «المنبه» ← + ثم اختاري الوقت والاسم والنغمة.','Open Clock → Alarm → +, then pick the time, name and sound.')}</small>`);
+addEventListener('input',e=>{const i=e.target.dataset.am;if(i!==undefined){S.rem[i][e.target.dataset.k]=e.target.value;save()}});
+addEventListener('click',e=>{const b=e.target.closest('[data-amx]');if(!b)return;if(b.dataset.amx==='del')S.rem.splice(b.dataset.i,1);else S.rem.push({t:'07:00',x:L('منبه','Alarm'),on:false});draw()});
+navigator.serviceWorker?.ready.then(r=>r.pushManager?.getSubscription()).then(s=>s?.unsubscribe()).catch(()=>{});
+const old=draw;draw=()=>{off();pages.alerts=L('منبه الجوال','Phone alarm');old();if(S.page==='alerts')$('#main').innerHTML=view()};draw()}
+</script>
 <script src="config.js"></script>
 <script src="cloud.js"></script>
-<script src="push.js"></script>
 </body>
 </html>
