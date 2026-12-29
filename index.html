@@ -536,7 +536,7 @@ addEventListener('change',e=>{const t=e.target,f=t.matches('.af')&&t.files[0];if
 const AR='٠١٢٣٤٥٦٧٨٩',num=s=>S.en?s.replace(/[٠-٩]/g,d=>AR.indexOf(d)):s.replace(/\d/g,d=>AR[d]);
 const digits=()=>{const w=document.createTreeWalker(document.body,4);let n;while(n=w.nextNode()){if(n.parentNode.closest('script,style,textarea,select,[dir=ltr]:not(h1):not(h2)'))continue;const v=num(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}};
 new MutationObserver(digits).observe(document.body,{subtree:true,childList:true,characterData:true});
-const old=draw;draw=()=>{pages.stats=L('الإحصائيات','Statistics');old();if(S.page==='ach')photos();if(S.page==='set')$('#main').insertAdjacentHTML('beforeend',`<p><small>${L('الإصدار','Version')} 32</small></p>`);digits()};
+const old=draw;draw=()=>{pages.stats=L('الإحصائيات','Statistics');old();if(S.page==='ach')photos();if(S.page==='set')$('#main').insertAdjacentHTML('beforeend',`<p><small>${L('الإصدار','Version')} 33</small></p>`);digits()};
 if('serviceWorker' in navigator&&navigator.serviceWorker.controller){let once=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!once){once=true;location.reload()}})}
 draw()}
 </script>
@@ -729,6 +729,12 @@ addEventListener('input',e=>{const i=e.target.dataset.am;if(i!==undefined){S.rem
 addEventListener('click',e=>{const b=e.target.closest('[data-amx]');if(!b)return;if(b.dataset.amx==='del')S.rem.splice(b.dataset.i,1);else S.rem.push({t:'07:00',x:L('منبه','Alarm'),on:false});draw()});
 navigator.serviceWorker?.ready.then(r=>r.pushManager?.getSubscription()).then(s=>s?.unsubscribe()).catch(()=>{});
 const old=draw;draw=()=>{off();pages.alerts=L('منبه الجوال','Phone alarm');old();if(S.page==='alerts')$('#main').innerHTML=view()};draw()}
+</script>
+<script>
+{const L=(a,e)=>S.en?e:a;S.erout||=['ترتيب الغرفة','العناية بالبشرة','تجهيز ملابس الغد','أذكار المساء','النوم مبكرًا'].map(x=>[x,false]);
+const fresh=()=>{const d=new Date().toLocaleDateString('en-CA');if(S.eday!==d){S.eday=d;S.erout.forEach(r=>r[1]=false)}};fresh();
+const base=views.rout;views.rout=()=>{fresh();const n=S.erout.filter(r=>r[1]).length;return base()+card(L('روتينك المسائي 🌙','Evening routine 🌙'),`<small>${L(`${n} من ${S.erout.length}`,`${n} of ${S.erout.length}`)}</small><div class="bar"><i style="width:${n/(S.erout.length||1)*100}%"></i></div>`+list('erout',L('أضيفي أول خطوة','Add a first step'))+add('erout',L('خطوة مسائية جديدة','New evening step')))};
+draw()}
 </script>
 <script src="config.js"></script>
 <script src="cloud.js"></script>
